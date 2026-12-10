@@ -1,10 +1,9 @@
 target/
+*.class
 !.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
 
 ### IntelliJ IDEA ###
-.idea/ # Ignore the entire .idea folder
+.idea/
 *.iws
 *.iml
 *.ipr
