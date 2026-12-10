@@ -49,6 +49,9 @@ public class BookController {
         controller.addBook("Effective Java", "Joshua Bloch");
         controller.addBook("Clean Code", "Robert C. Martin");
 
+        controller.addBook("Effective Java", "Joshua Bloch");
+        controller.addBook("", "Unknown Author");
+
         // List all books
         System.out.println("All Books: " + controller.getAllBooks());
 
@@ -59,5 +62,6 @@ public class BookController {
         // Delete a book
         controller.deleteBook(1L);
         System.out.println("Books after deletion: " + controller.getAllBooks());
+        System.out.println("Lookup of deleted ID: " + controller.getBookById(1L));
     }
 }

@@ -39,29 +39,62 @@ public class BookRepository {
     }
 
     public void save(Book book) {
-        // TODO: Write a prepared statement to insert a new book into the database.
-        // Example: Use connection.prepareStatement with an INSERT SQL query.
-        // Remember to set the title and author fields using preparedStatement.setString().
-        // Use the generated keys to set the book's ID.
+        String sql = "INSERT INTO books (title, author) VALUES (?, ?)";
+        try (Connection connection = DatabaseUtility.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            statement.setString(1, book.getTitle());
+            statement.setString(2, book.getAuthor());
+            statement.executeUpdate();
+
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                if (keys.next()) {
+                    book.setId(keys.getLong(1));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error saving book: " + e.getMessage());
+        }
     }
 
     public List<Book> findAll() {
-        // TODO: Write a prepared statement or a simple query to retrieve all books.
-        // Example: Use connection.createStatement() with a SELECT SQL query.
-        // Loop through the ResultSet to create Book objects and add them to the list.
-        return new ArrayList<>(); // TODO: replace this with the retrieved data.
+        List<Book> books = new ArrayList<>();
+        String sql = "SELECT id, title, author FROM books ORDER BY id";
+        try (Connection connection = DatabaseUtility.getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery(sql)) {
+            while (rows.next()) {
+                books.add(new Book(rows.getLong("id"), rows.getString("title"), rows.getString("author")));
+            }
+        } catch (SQLException e) {
+            System.err.println("Error listing books: " + e.getMessage());
+        }
+        return books;
     }
 
     public Book findById(Long id) {
-        // TODO: Write a prepared statement to find a book by its ID.
-        // Example: Use connection.prepareStatement() with a SELECT query and a WHERE clause.
-        // Extract the book details from the ResultSet.
-        return null; // TODO: replace this with the retrieved data.
+        String sql = "SELECT id, title, author FROM books WHERE id = ?";
+        try (Connection connection = DatabaseUtility.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try (ResultSet rows = statement.executeQuery()) {
+                if (rows.next()) {
+                    return new Book(rows.getLong("id"), rows.getString("title"), rows.getString("author"));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error finding book: " + e.getMessage());
+        }
+        return null;
     }
 
     public void delete(Book book) {
-        // TODO: Write a prepared statement to delete a book by its ID.
-        // Example: Use connection.prepareStatement() with a DELETE query.
-        // Set the book's ID in the prepared statement.
+        String sql = "DELETE FROM books WHERE id = ?";
+        try (Connection connection = DatabaseUtility.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, book.getId());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("Error deleting book: " + e.getMessage());
+        }
     }
 }
